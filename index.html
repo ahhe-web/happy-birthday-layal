@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://www.youtube.com" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <script>
+      /* Load the YouTube player API right away, while she is still
+         looking at the entry screen, so the song is buffered and
+         ready to start the instant she taps. */
+      window.__ytApiReady = false;
+      window.onYouTubeIframeAPIReady = function () {
+        window.__ytApiReady = true;
+        if (window.__initYtPlayer) window.__initYtPlayer();
+      };
+    </script>
+    <script async src="https://www.youtube.com/iframe_api"></script>
     <title>For Lili</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -199,12 +212,10 @@
       .gate-name {
         font-family: "Great Vibes", cursive;
         font-size: clamp(4.6rem, 17vw, 8rem);
-        line-height: 1.15; margin: 2px 0 4px;
+        line-height: 1.15; margin: 2px 0 26px;
         color: var(--rose);
         text-shadow: 0 6px 30px rgba(207, 95, 131, .25);
       }
-      .gate .hint { margin: 0 auto 26px; max-width: 380px; color: var(--ink-soft); font-size: 1.02rem; }
-      .gate .hint strong { color: var(--ink); }
       .open-gate-btn {
         display: inline-flex; align-items: center; gap: 10px;
         font-family: inherit; font-size: 1.05rem; font-weight: 800;
@@ -213,8 +224,6 @@
         box-shadow: 0 12px 26px rgba(226, 96, 140, .35);
       }
       .open-gate-btn:active { transform: scale(.97); }
-      .gate .song-line { margin: 20px 0 0; font-size: .9rem; color: var(--ink-soft); }
-      .gate .song-line b { color: var(--rose-deep); }
 
       /* ---------- music toggle ---------- */
       .music-toggle {
@@ -235,7 +244,7 @@
       }
       .music-toggle small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .72rem; line-height: 1.25; text-align: left; }
       .music-toggle .mt-text { line-height: 1.25; text-align: left; }
-      #song-slot { position: fixed; left: -9999px; top: 0; width: 300px; height: 80px; overflow: hidden; }
+      #song-slot { position: fixed; right: 0; bottom: 0; width: 200px; height: 200px; overflow: hidden; opacity: 0; pointer-events: none; z-index: -1; }
       .song-fallback {
         position: fixed; inset-inline: 12px; bottom: 74px; z-index: 54;
         max-width: 420px; margin-inline: auto;
@@ -259,12 +268,10 @@
       <div class="gate-inner">
         <p class="hey">hey. this is for you,</p>
         <div class="gate-name" id="gate-h">Lili</div>
-        <p class="hint">One tap to open it. There’s a song waiting inside — picked because <strong>your name is Layal</strong>.</p>
         <button class="open-gate-btn" id="open-gate" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
           Tap to open
         </button>
-        <p class="song-line">now playing when you open: <b>Ya Layaly — Mohamed Mounir</b></p>
       </div>
     </div>
 
@@ -435,6 +442,11 @@
       var playConfirmed = false;
       var playCheckTimer = null;
       var YT_VIDEO_ID = 'ieGR09DOmmo';
+      /* Start at the couplet he picked: «لا يا ليالي لا لا لا، لا تفرقينا
+         في الليالي البرد» — that line begins at 1:15 in this recording. */
+      var START_AT = 75;
+      var priming = false;
+      var started = false;
 
       var gate = document.getElementById('gate');
       var openBtn = document.getElementById('open-gate');
@@ -489,14 +501,19 @@
 
       function tryPlay() {
         if (!ytPlayer || !ytReady || ytFailed) return;
-        try { ytPlayer.playVideo(); } catch (e) {}
-        /* If no PLAYING state confirms real playback within 4s, surface
-           the visible Spotify player so one tap on its own play button
-           starts the song. */
+        priming = false;
+        try {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+          if (!started) ytPlayer.seekTo(START_AT, true);
+          ytPlayer.playVideo();
+        } catch (e) {}
+        /* Only if playback still has not confirmed after 5s do we
+           surface the visible Spotify player as a last resort. */
         if (playCheckTimer) clearTimeout(playCheckTimer);
         playCheckTimer = setTimeout(function () {
           if (entered && !playConfirmed) showFallback();
-        }, 4000);
+        }, 5000);
       }
 
       function showFallback() {
@@ -518,27 +535,57 @@
         updateToggle();
       }
 
-      window.onYouTubeIframeAPIReady = function () {
+      function initYtPlayer() {
+        if (ytPlayer || !window.YT || !YT.Player) return;
         ytPlayer = new YT.Player('yt-player', {
-          width: 300,
-          height: 80,
+          width: 200,
+          height: 200,
           videoId: YT_VIDEO_ID,
-          playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1 },
+          playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1, start: START_AT },
           events: {
             onReady: function () {
               ytReady = true;
               ytFailed = false;
-              if (wantPlay) tryPlay();
+              try {
+                ytPlayer.getIframe().setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+              } catch (e) {}
+              if (wantPlay) {
+                tryPlay();
+              } else {
+                /* Prime the player before the tap: a muted play buffers
+                   the couplet so the tap itself starts sound instantly,
+                   instead of the phone making her press play again. */
+                priming = true;
+                try {
+                  ytPlayer.mute();
+                  ytPlayer.seekTo(START_AT, true);
+                  ytPlayer.playVideo();
+                } catch (e) { priming = false; }
+              }
               updateToggle();
             },
             onStateChange: function (e) {
               if (e.data === YT.PlayerState.PLAYING) {
+                if (priming && !entered) {
+                  /* Buffered and parked back at the couplet, silent. */
+                  priming = false;
+                  try {
+                    ytPlayer.pauseVideo();
+                    ytPlayer.seekTo(START_AT, true);
+                  } catch (err) {}
+                  return;
+                }
                 songPlaying = true;
+                started = true;
                 playConfirmed = true;
                 if (playCheckTimer) clearTimeout(playCheckTimer);
                 hideFallback();
-              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              } else if (e.data === YT.PlayerState.PAUSED) {
+                if (!priming) songPlaying = false;
+              } else if (e.data === YT.PlayerState.ENDED) {
                 songPlaying = false;
+                started = false;
+                playConfirmed = false;
               }
               updateToggle();
             },
@@ -546,12 +593,15 @@
               /* YouTube refused the video (embed blocked, network, ...):
                  fall back to the visible Spotify player. */
               ytFailed = true;
+              priming = false;
               if (entered) showFallback();
               updateToggle();
             }
           }
         });
-      };
+      }
+      window.__initYtPlayer = initYtPlayer;
+      if (window.__ytApiReady) initYtPlayer();
 
       /* If YouTube's API script never arrives, don't wait on it:
          the gate tap goes straight to the visible Spotify player. */
@@ -559,20 +609,27 @@
 
       openBtn.addEventListener('click', function () {
         entered = true;
+        wantPlay = true;
+        /* Start the song first, in the same moment as the tap — that
+           user gesture is what lets the phone play sound at all. */
+        if (ytReady && !ytFailed) {
+          tryPlay();
+        } else if (!ytFailed) {
+          /* Player still loading: it will start itself the moment it
+             is ready (see onReady). Only give up to the manual
+             Spotify player if nothing is playing after 6 seconds. */
+          if (playCheckTimer) clearTimeout(playCheckTimer);
+          playCheckTimer = setTimeout(function () {
+            if (entered && !playConfirmed) showFallback();
+          }, 6000);
+        } else {
+          showFallback();
+        }
         gate.classList.add('gone');
         document.body.classList.remove('gated');
         buildToggle();
         requestAnimationFrame(function () { toggleBtn.classList.add('show'); });
         updateToggle();
-        wantPlay = true;
-        if (ytReady && !ytFailed) {
-          tryPlay();
-        } else {
-          /* YouTube still loading or blocked: show the Spotify player
-             now instead of leaving her in silence. If the YouTube
-             player becomes ready later it takes over and hides this bar. */
-          showFallback();
-        }
         setTimeout(function () { gate.style.display = 'none'; }, 800);
         window.scrollTo(0, 0);
       });
@@ -597,7 +654,6 @@
         updateToggle();
       }
     </script>
-    <script async src="https://www.youtube.com/iframe_api"></script>
 
   </body>
 </html>
