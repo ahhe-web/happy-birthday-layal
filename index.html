@@ -718,7 +718,7 @@
       </footer>
     </div>
 
-    <!-- ======= Background song: Mohamed Mounir — Ya Layaly ======= -->
+    <!-- ======= Background song: Fairuz — Leili Leili ======= -->
     <div id="song-slot" aria-hidden="true"><div id="yt-player"></div></div>
     <!-- the music toggle button is created by the script below once she taps to open -->
 
@@ -729,11 +729,9 @@
       var songPlaying = false;
       var entered = false;
       var wantPlay = false;
-      var YT_VIDEO_ID = 'ieGR09DOmmo';
-      /* Start just before the couplet he picked: «لا يا ليالي لا لا لا،
-         لا تفرقينا في الليالي البرد» — that line begins at 1:15 in this
-         recording, so start one second early to hear it from its start. */
-      var START_AT = 74;
+      var YT_VIDEO_ID = 'hN2mGfQYZWI';
+      /* «ليلي ليلي» — Fairuz & Ziad Rahbani, played from the very start. */
+      var START_AT = 0;
       var priming = false;
       var started = false;
 
@@ -750,14 +748,14 @@
         toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'music-toggle';
-        toggleBtn.setAttribute('aria-label', 'Play Ya Layaly by Mohamed Mounir');
+        toggleBtn.setAttribute('aria-label', 'Play Leili Leili by Fairuz');
         toggleBtn.setAttribute('aria-pressed', 'false');
         toggleBtn.innerHTML =
           '<span class="mt-ic" aria-hidden="true">' +
           '<svg class="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>' +
           '<svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>' +
           '</span>' +
-          '<span class="mt-text">Ya Layaly<small>Mohamed Mounir</small></span>';
+          '<span class="mt-text">Leili Leili<small>Fairuz</small></span>';
         toggleBtn.addEventListener('click', onToggleClick);
         document.body.appendChild(toggleBtn);
         icPlay = toggleBtn.querySelector('.ic-play');
@@ -770,8 +768,8 @@
         icPause.style.display = songPlaying ? 'block' : 'none';
         toggleBtn.setAttribute('aria-pressed', songPlaying ? 'true' : 'false');
         toggleBtn.setAttribute('aria-label',
-          songPlaying ? 'Pause Ya Layaly by Mohamed Mounir' :
-          'Play Ya Layaly by Mohamed Mounir');
+          songPlaying ? 'Pause Leili Leili by Fairuz' :
+          'Play Leili Leili by Fairuz');
       }
 
       function tryPlay() {
@@ -803,7 +801,7 @@
                 tryPlay();
               } else {
                 /* Prime the player before the tap: a muted play buffers
-                   the couplet so the tap itself starts sound instantly,
+                   the song so the tap itself starts sound instantly,
                    instead of the phone making her press play again. */
                 priming = true;
                 try {
@@ -817,7 +815,7 @@
             onStateChange: function (e) {
               if (e.data === YT.PlayerState.PLAYING) {
                 if (priming && !entered) {
-                  /* Buffered and parked back at the couplet, silent. */
+                  /* Buffered and parked back at the start, silent. */
                   priming = false;
                   try {
                     ytPlayer.pauseVideo();
