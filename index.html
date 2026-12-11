@@ -307,6 +307,27 @@
         .petal.fallen .petal-inner { animation: none; opacity: 0; }
       }
 
+      /* ---------- today's advice ---------- */
+      .advice-card {
+        position: relative; overflow: hidden;
+        max-width: 620px; margin: 0 auto; text-align: center;
+        background: linear-gradient(180deg, #fff0f5, var(--rose-soft));
+        border: 1px solid var(--card-border); border-radius: 30px;
+        box-shadow: var(--shadow); padding: 34px 30px 30px;
+      }
+      .advice-card > *:not(.lily-watermark) { position: relative; }
+      .advice-date {
+        display: inline-block; margin: 0;
+        font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+        color: #fff; background: var(--rose); padding: 4px 14px; border-radius: 999px;
+      }
+      .advice-text {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 600;
+        font-size: clamp(1.3rem, 4.6vw, 1.55rem); line-height: 1.55;
+        color: var(--ink); margin: 20px auto 0; max-width: 480px;
+      }
+      .advice-tomorrow { margin: 18px 0 0; color: var(--ink-soft); font-size: .95rem; }
+
       /* ---------- lilies ---------- */
       .lily-orn { width: 30px; height: 30px; flex: none; }
       .decor .decor-lily { width: 58px; height: 58px; opacity: .5; }
@@ -772,6 +793,23 @@
         </div>
       </section>
 
+      <!-- ======= Today's advice ======= -->
+      <section class="reveal" aria-labelledby="advice-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
+          </div>
+          <h2 id="advice-h">Today’s advice</h2>
+          <p>one small thing, fresh every day</p>
+        </div>
+        <div class="advice-card">
+          <svg class="lily-watermark" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
+          <p class="advice-date" id="advice-date">Today</p>
+          <p class="advice-text" id="advice-text">Drink some water before you decide the whole day is bad. Sometimes it’s just thirst.</p>
+          <p class="advice-tomorrow">come back tomorrow for a new one</p>
+        </div>
+      </section>
+
       <!-- ======= Closing ======= -->
       <footer class="closing reveal">
         <svg class="closing-lily" viewBox="0 0 120 170" aria-hidden="true"><use href="#lily-sprig"/></svg>
@@ -953,21 +991,67 @@
         wishMade.textContent = out ? 'Wish made. No take-backs.' : '';
       });
 
-      /* Compliment button: a fresh one every press, no repeats
-         until the whole list has been through. */
+      /* Compliment button: endless shuffled bag. When the pool runs
+         out it reshuffles and keeps going, and the same compliment
+         never lands twice in a row. */
       var compliments = [
-        'You have elite music taste. Björk to TWICE is range.',
-        'You’re easy to talk to. That’s rarer than people think.',
-        'You actually listen. 10/10 friend behaviour.',
-        'You’re funny without even trying.',
-        'Talking to you never feels like work.',
-        'You get it. Half a sentence is enough.',
-        'You’re a good person to have around. Simple as that.',
-        'Your taste could run a small radio station.',
-        'You show up for people. It matters.',
-        '19 looks good on you. Officially.'
+        'You have a great eye. You always notice the pretty little things.',
+        'Your recommendations never miss. Songs, films, anything.',
+        'You make trying new things look easy.',
+        'Chill, but never boring. That is a rare mix.',
+        'Your sense of style just works. Every time.',
+        'You explain things so clearly, it is almost unfair.',
+        'You like what you like, no apologies. Respect.',
+        'You have excellent weird taste, and I mean that as high praise.',
+        'You are the friend who makes plans actually happen.',
+        'Your laugh is contagious. Science probably agrees.',
+        'You bring good energy without being loud about it.',
+        'You are thoughtful in the small ways that actually count.',
+        'You always know the right song for the moment.',
+        'You make people feel like their ideas matter.',
+        'You have a calm way of making stressful days feel smaller.',
+        'You are interested in everything, and it makes you interesting.',
+        'You are easy to trust. That is a big deal.',
+        'Your timing with a joke is elite.',
+        'You notice when someone goes quiet, and you check in.',
+        'Good heart, sharp brain. Great combo.',
+        'Your taste in art could fill a small gallery.',
+        'You are patient with people. Not everyone is.',
+        'You always have an interesting take on things.',
+        'Your energy is warm. People relax around you.',
+        'You are creative in ways that surprise people.',
+        'A room feels friendlier with you in it.',
+        'You are loyal, and people can tell.',
+        'You are generous with your time.',
+        'You have a way of making people feel seen.',
+        'Your confidence is quiet and real.',
+        'You always find something interesting to share.',
+        'Your opinions are worth hearing.',
+        'You make bad days more bearable.',
+        'You are a good influence. Mostly.',
+        'Your aesthetic sense is unmatched.',
+        'You are kind without making a show of it.',
+        'You bring out the fun side of people.',
+        'You are smart in the way that actually matters.',
+        'Your presence improves most situations. Statistically.',
+        'You are the friend everyone wishes they had more of.',
+        'Your taste in films is elite too, not just music.',
+        'You are easygoing in the best way.',
+        'You care about people, and it shows.',
+        '19 suits you. This year is yours.',
+        'Officially a top-tier friend. The paperwork is done.',
+        'You make a group chat funnier just by being in it.',
+        'Your brain works in interesting ways. Chats with you go places.',
+        'You have main-character taste with zero main-character drama.',
+        'Talking to you is a highlight of an ordinary day.',
+        'You hype your friends up like it is your job.',
+        'Your playlists deserve their own little radio station.',
+        'You are brave about being yourself. It is inspiring, honestly.',
+        'Even your random thoughts are worth hearing.',
+        'Lili, you are simply a great person to know.'
       ];
       var complimentPool = [];
+      var lastCompliment = '';
       var complimentResult = document.getElementById('compliment-result');
       document.getElementById('compliment-btn').addEventListener('click', function () {
         if (!complimentPool.length) {
@@ -976,8 +1060,16 @@
             var j = Math.floor(Math.random() * (i + 1));
             var t = complimentPool[i]; complimentPool[i] = complimentPool[j]; complimentPool[j] = t;
           }
+          /* Never serve the same one twice in a row across a reshuffle. */
+          if (complimentPool.length > 1 &&
+              complimentPool[complimentPool.length - 1] === lastCompliment) {
+            var swap = complimentPool[0];
+            complimentPool[0] = complimentPool[complimentPool.length - 1];
+            complimentPool[complimentPool.length - 1] = swap;
+          }
         }
-        complimentResult.textContent = complimentPool.pop();
+        lastCompliment = complimentPool.pop();
+        complimentResult.textContent = lastCompliment;
       });
     </script>
 
@@ -1260,6 +1352,96 @@
         petalCount.textContent = '19 petals on the flower';
         petalsReset.hidden = true;
       });
+    </script>
+
+    <script>
+      /* Today's advice: one small, practical thing per day. The pick
+         is worked out from the date, so it stays the same all day,
+         changes on its own tomorrow, and needs no storage. */
+      var dailyAdvice = [
+        'Drink some water before you decide the whole day is bad. Sometimes it’s just thirst.',
+        'Put on one song you loved at 14. Instant time machine, no ticket needed.',
+        'Text a friend a song with no explanation. Just “this made me think of you.”',
+        'If your brain feels loud, go outside for ten minutes. Sky helps.',
+        'Eat something proper before answering that annoying message.',
+        'Keep a note on your phone for tiny good things. Future you will thank you.',
+        'You don’t have to finish a book, film, or series you’re not enjoying. Permission granted.',
+        'Make your bed, or don’t — but open a window. Fresh air counts as a reset.',
+        'Save the nice outfit for an ordinary Tuesday. Ordinary days deserve it too.',
+        'When a song hits right, listen to it twice. The second time is for you.',
+        'Ask a friend what they’ve been listening to lately. Steal one track.',
+        'A short walk after eating fixes more moods than you’d expect.',
+        'Put your phone in another room for one hour. See what your brain does.',
+        'Write the messy first version. You can tidy it later; you can’t edit a blank page.',
+        'Compliment someone specific today. Not just “nice” — the actual thing you noticed.',
+        'If you’re stuck, shrink the task. Five minutes counts.',
+        'Keep snacks where future tired you can find them. That’s self-care, actually.',
+        'Rewatch a comfort scene instead of scrolling. You already know it works.',
+        'Say “I don’t know yet” instead of guessing. It’s a complete answer.',
+        'Make a playlist for a mood you want, not just the mood you’re in.',
+        'Stretch while the kettle boils. Two minutes, zero effort, real difference.',
+        'Take a photo of something pretty today, even if nobody sees it.',
+        'If a plan feels heavy, it’s okay to say “not today” and mean it kindly.',
+        'Learn one small thing on purpose today — a word, a chord, a constellation.',
+        'Clean one corner of your room. Just one. Momentum is sneaky like that.',
+        'Tell a friend about a song before it gets famous. Be the source.',
+        'Sleep is also a plan. Put it on the list like it matters, because it does.',
+        'When everything feels urgent, write it down. Paper makes it smaller.',
+        'Buy the flowers sometimes. Lilies, obviously, but any will do.',
+        'Dance to one song in your room. Nobody’s grading you.',
+        'If you miss someone, tell them a small thing, not a big speech. “Saw this, thought of you” works.',
+        'Keep your headphones charged. A dead battery ruins a good walk.',
+        'Do the easy errand first. Crossing one thing off changes the whole mood.',
+        'It’s fine to have a favourite song on repeat for a week. That’s not a phase, that’s research.',
+        'Water the plants, or yourself. One of you is definitely thirsty.',
+        'Leave a kind comment somewhere today. The internet could use it.',
+        'If a conversation drained you, you don’t have to replay it all night.',
+        'Try the thing badly first. Bad first attempts are how good ones start.',
+        'Make tea (or coffee) slowly, on purpose. Small rituals count.',
+        'Ask for help earlier than you think you need to. People like being asked.',
+        'Put a song on while you tidy. Chores go faster at 120 bpm.',
+        'Notice one thing that’s going okay today. Just one, that’s the assignment.',
+        'If you’re overthinking a text, send the simple version.',
+        'Keep a “songs for bad days” playlist ready before the bad day arrives.',
+        'Sit in the sun for a few minutes if you can. Recharge like a houseplant.',
+        'You can change your mind. Yesterday’s opinion isn’t a contract.',
+        'Send a friend a meme that is exactly their humour. Precision matters.',
+        'Read one page of something before bed instead of one more scroll.',
+        'If today is a write-off, let it be one. Tomorrow gets a fresh page.',
+        'Hum while you cook. It improves the food, probably.',
+        'Keep a spare hair tie, charger, and pen where you always need one. Tiny logistics, big peace.',
+        'When a friend shares a song, actually listen to it. That means more than a quick heart react.',
+        'Take the longer, prettier route sometimes. Not everything needs to be efficient.',
+        'If your playlist feels stale, shuffle your liked songs and skip nothing for 20 minutes.',
+        'Write down one idea before sleep, even a silly one. Mornings lose them.',
+        'Be a little early to something you like. Rushing steals the fun.',
+        'If someone’s quiet, a gentle “you good?” goes a long way.',
+        'Treat a boring afternoon like a film scene: good music, a drink, a window.',
+        'Don’t wait for a special occasion to use the nice mug, notebook, or candle.',
+        'End the day by picking tomorrow’s first song. Future you wakes up to a plan.'
+      ];
+      var adviceDateEl = document.getElementById('advice-date');
+      var adviceTextEl = document.getElementById('advice-text');
+      var adviceDayShown = null;
+
+      function showTodaysAdvice() {
+        var now = new Date();
+        /* Whole days since the epoch, in her local calendar — the
+           same number all day, one more tomorrow. */
+        var dayNumber = Math.floor(
+          Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
+        );
+        if (dayNumber === adviceDayShown) return;
+        adviceDayShown = dayNumber;
+        var index = ((dayNumber % dailyAdvice.length) + dailyAdvice.length) % dailyAdvice.length;
+        adviceTextEl.textContent = dailyAdvice[index];
+        adviceDateEl.textContent = now.toLocaleDateString('en-US', {
+          weekday: 'long', month: 'long', day: 'numeric'
+        });
+      }
+      showTodaysAdvice();
+      /* If she leaves the page open past midnight, roll over with her. */
+      setInterval(showTodaysAdvice, 60000);
     </script>
   </body>
 </html>
