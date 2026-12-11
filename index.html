@@ -154,7 +154,6 @@
       .closing { text-align: center; margin-top: 64px; }
       .closing .big { font-family: "Playfair Display", Georgia, serif; font-size: 1.45rem; margin: 0 0 4px; }
       .closing p { color: var(--ink-soft); margin: 0; }
-      .closing .sign { margin-top: 14px; font-weight: 800; color: var(--rose-deep); }
 
       .reveal { opacity: 1; }
 
@@ -347,28 +346,10 @@
       }
       .open-gate-btn:active { transform: scale(.97); }
 
-      /* ---------- music toggle ---------- */
-      .music-toggle {
-        position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 55;
-        display: inline-flex; align-items: center; gap: 9px;
-        font-family: inherit; font-size: .9rem; font-weight: 800;
-        color: var(--ink); background: var(--chip-bg);
-        border: 1px solid var(--card-border); border-radius: 999px;
-        padding: 9px 16px 9px 10px; min-height: 44px; cursor: pointer;
-        box-shadow: var(--shadow); backdrop-filter: blur(6px);
-        opacity: 0; visibility: hidden; transform: translateY(8px);
-        transition: opacity .5s ease, transform .5s ease, visibility .5s;
-      }
-      .music-toggle.show { opacity: 1; visibility: visible; transform: none; }
-      .music-toggle .mt-ic {
-        width: 30px; height: 30px; border-radius: 50%; flex: none;
-        background: var(--rose); color: #fff; display: grid; place-items: center;
-      }
-      .music-toggle small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .72rem; line-height: 1.25; text-align: left; }
-      .music-toggle .mt-text { line-height: 1.25; text-align: left; }
+      /* ---------- background song (no visible controls) ---------- */
       #song-slot { position: fixed; right: 0; bottom: 0; width: 200px; height: 200px; overflow: hidden; opacity: 0; pointer-events: none; z-index: -1; }
       @media (prefers-reduced-motion: reduce) {
-        .gate, .music-toggle { transition: none; }
+        .gate { transition: none; }
       }
     </style>
   </head>
@@ -714,19 +695,16 @@
         <svg class="closing-lily" viewBox="0 0 120 170" aria-hidden="true"><use href="#lily-sprig"/></svg>
         <p class="big">That’s it for now</p>
         <p>Hope you liked it.</p>
-        <p class="sign">— your friend</p>
       </footer>
     </div>
 
     <!-- ======= Background song: Fairuz — Leili Leili ======= -->
     <div id="song-slot" aria-hidden="true"><div id="yt-player"></div></div>
-    <!-- the music toggle button is created by the script below once she taps to open -->
 
     <script>
       var ytPlayer = null;
       var ytReady = false;
       var ytFailed = false;
-      var songPlaying = false;
       var entered = false;
       var wantPlay = false;
       var YT_VIDEO_ID = 'hN2mGfQYZWI';
@@ -737,40 +715,6 @@
 
       var gate = document.getElementById('gate');
       var openBtn = document.getElementById('open-gate');
-      /* The toggle is built only once she enters, so the page never
-         carries a hidden, unreachable control behind the gate. */
-      var toggleBtn = null;
-      var icPlay = null;
-      var icPause = null;
-
-      function buildToggle() {
-        if (toggleBtn) return;
-        toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'music-toggle';
-        toggleBtn.setAttribute('aria-label', 'Play Leili Leili by Fairuz');
-        toggleBtn.setAttribute('aria-pressed', 'false');
-        toggleBtn.innerHTML =
-          '<span class="mt-ic" aria-hidden="true">' +
-          '<svg class="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>' +
-          '<svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>' +
-          '</span>' +
-          '<span class="mt-text">Leili Leili<small>Fairuz</small></span>';
-        toggleBtn.addEventListener('click', onToggleClick);
-        document.body.appendChild(toggleBtn);
-        icPlay = toggleBtn.querySelector('.ic-play');
-        icPause = toggleBtn.querySelector('.ic-pause');
-      }
-
-      function updateToggle() {
-        if (!toggleBtn) return;
-        icPlay.style.display = songPlaying ? 'none' : 'block';
-        icPause.style.display = songPlaying ? 'block' : 'none';
-        toggleBtn.setAttribute('aria-pressed', songPlaying ? 'true' : 'false');
-        toggleBtn.setAttribute('aria-label',
-          songPlaying ? 'Pause Leili Leili by Fairuz' :
-          'Play Leili Leili by Fairuz');
-      }
 
       function tryPlay() {
         if (!ytPlayer || !ytReady || ytFailed) return;
@@ -789,7 +733,9 @@
           width: 200,
           height: 200,
           videoId: YT_VIDEO_ID,
-          playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1, start: START_AT },
+          /* loop + playlist makes the single song repeat forever;
+             the ENDED handler below restarts it too, as a backup. */
+          playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1, start: START_AT, loop: 1, playlist: YT_VIDEO_ID },
           events: {
             onReady: function () {
               ytReady = true;
@@ -810,7 +756,6 @@
                   ytPlayer.playVideo();
                 } catch (e) { priming = false; }
               }
-              updateToggle();
             },
             onStateChange: function (e) {
               if (e.data === YT.PlayerState.PLAYING) {
@@ -823,21 +768,16 @@
                   } catch (err) {}
                   return;
                 }
-                songPlaying = true;
                 started = true;
-              } else if (e.data === YT.PlayerState.PAUSED) {
-                if (!priming) songPlaying = false;
               } else if (e.data === YT.PlayerState.ENDED) {
-                songPlaying = false;
+                /* Keep the song going forever: start it over. */
                 started = false;
+                if (entered) tryPlay();
               }
-              updateToggle();
             },
             onError: function () {
               ytFailed = true;
               priming = false;
-              songPlaying = false;
-              updateToggle();
             }
           }
         });
@@ -855,25 +795,12 @@
            If the player is still loading, it starts itself the
            moment it is ready (see onReady). */
         if (ytReady && !ytFailed) tryPlay();
+        else if (window.__ytApiReady) initYtPlayer();
         gate.classList.add('gone');
         document.body.classList.remove('gated');
-        buildToggle();
-        requestAnimationFrame(function () { toggleBtn.classList.add('show'); });
-        updateToggle();
         setTimeout(function () { gate.style.display = 'none'; }, 800);
         window.scrollTo(0, 0);
       });
-
-      function onToggleClick() {
-        if (songPlaying && ytPlayer) {
-          try { ytPlayer.pauseVideo(); } catch (e) {}
-        } else {
-          wantPlay = true;
-          if (ytReady && !ytFailed) tryPlay();
-          else if (window.__ytApiReady) initYtPlayer();
-        }
-        updateToggle();
-      }
     </script>
 
 
