@@ -194,7 +194,7 @@
       .reveal { opacity: 1; }
 
 
-      /* ---------- interactive cake / specs / quiz / compliment ---------- */
+      /* ---------- interactive cake / specs / compliment ---------- */
       .play-card {
         max-width: 620px; margin: 0 auto; text-align: center;
         background: linear-gradient(180deg, #fff0f5, var(--rose-soft));
@@ -240,17 +240,7 @@
         .spec-row dd { text-align: left; }
       }
 
-      .quiz-box, .compliment-box { max-width: 620px; margin: 0 auto; }
-      .quiz-q { font-weight: 800; font-size: 1.12rem; margin: 0 0 16px; text-align: center; }
-      .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-      .quiz-opt {
-        font-family: inherit; font-size: .98rem; font-weight: 700; color: var(--ink);
-        background: var(--card); border: 1.5px solid var(--card-border);
-        border-radius: 16px; padding: 13px 20px; min-height: 50px; cursor: pointer;
-        box-shadow: 0 8px 20px rgba(226, 140, 175, .10);
-      }
-      .quiz-opt:active { transform: scale(.97); }
-      .quiz-opt.picked { background: var(--rose); border-color: var(--rose); color: #fff; }
+      .compliment-box { max-width: 620px; margin: 0 auto; }
       .result-box {
         margin-top: 18px; background: var(--rose-soft); border-radius: 18px;
         padding: 16px 20px; color: var(--rose-deep); font-weight: 700;
@@ -551,26 +541,6 @@
             <div class="spec-row"><dt>Funny</dt><dd>Yes, confirmed</dd></div>
             <div class="spec-row"><dt>Cake status</dt><dd>Pretend, but committed</dd></div>
           </dl>
-        </div>
-      </section>
-
-      <!-- ======= Quiz ======= -->
-      <section class="reveal" aria-labelledby="quiz-h">
-        <div class="sec-head">
-          <div class="sec-orn" aria-hidden="true">
-            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
-          </div>
-          <h2 id="quiz-h">A very serious quiz</h2>
-          <p>every answer is right, by the way</p>
-        </div>
-        <div class="card quiz-box">
-          <p class="quiz-q">Best part of a birthday?</p>
-          <div class="quiz-opts">
-            <button class="quiz-opt" type="button" data-answer="Correct. That’s the whole point, honestly.">People remembering</button>
-            <button class="quiz-opt" type="button" data-answer="Correct. Cake is its own food group today.">The food</button>
-            <button class="quiz-opt" type="button" data-answer="Correct. Low-key birthdays are valid too.">It is over fast</button>
-          </div>
-          <div class="result-box" id="quiz-result" aria-live="polite">Pick one. You can’t lose.</div>
         </div>
       </section>
 
@@ -901,17 +871,6 @@
         var out = pretendCake.classList.toggle('out');
         blowBtn.textContent = out ? 'Light them again' : 'Blow out the candles';
         wishMade.textContent = out ? 'Wish made. No take-backs.' : '';
-      });
-
-      /* Quiz: every answer is correct. */
-      var quizResult = document.getElementById('quiz-result');
-      var quizOpts = document.querySelectorAll('.quiz-opt');
-      quizOpts.forEach(function (opt) {
-        opt.addEventListener('click', function () {
-          quizOpts.forEach(function (o) { o.classList.remove('picked'); });
-          opt.classList.add('picked');
-          quizResult.textContent = opt.getAttribute('data-answer');
-        });
       });
 
       /* Compliment button: a fresh one every press, no repeats
