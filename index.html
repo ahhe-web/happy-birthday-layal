@@ -1272,11 +1272,14 @@
     </script>
 
     <script>
-      /* Today's advice: 365 small, practical things, one for every
-         day of the year. The pick comes from the day of the year, so
-         it stays the same all day, changes on its own tomorrow, and
+      /* Today's advice: 365 small, practical things. The cycle
+         starts on her birthday, December 22: advice #1 that day,
+         the next one each day after, and back to #1 the following
+         December 22. The pick comes from the date alone, so it
+         stays the same all day, changes on its own tomorrow, and
          needs no storage. */
       var dailyAdvice = [
+        "It’s your birthday: eat the cake without doing the maths, wish for something big, and let the whole day be yours. Everything else can wait until tomorrow.",
         "Drink some water before you decide the whole day is bad. Sometimes it’s just thirst.",
         "Put on one song you loved at 14. Instant time machine, no ticket needed.",
         "Text a friend a song with no explanation. Just “this made me think of you.”",
@@ -1640,8 +1643,7 @@
         "Make a study playlist with no lyrics to steal your words.",
         "Find one artist almost nobody you know has heard of. Keep them secret for a bit.",
         "Play a parent’s favourite song and ask why they love it.",
-        "Keep a list of songs you want to hear live someday.",
-        "End a long day with the calmest song you know."
+        "Keep a list of songs you want to hear live someday."
       ];
       var adviceDateEl = document.getElementById('advice-date');
       var adviceTextEl = document.getElementById('advice-text');
@@ -1656,17 +1658,20 @@
         );
         if (dayNumber === adviceDayShown) return;
         adviceDayShown = dayNumber;
-        /* Day of the year, 1-365: each date gets its own advice.
-           In a leap year Feb 29 shares Feb 28's, so every other
-           date keeps the same advice every year. */
-        var jan1 = Date.UTC(now.getFullYear(), 0, 1);
-        var dayOfYear = Math.floor(
-          (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - jan1) / 86400000
-        ) + 1;
-        var leap = (now.getFullYear() % 4 === 0 && now.getFullYear() % 100 !== 0) ||
-                   now.getFullYear() % 400 === 0;
-        if (leap && dayOfYear > 59) dayOfYear -= 1;
-        var index = dayOfYear - 1;
+        /* Days since the most recent December 22 — her birthday,
+           when the cycle starts at advice #1. In a leap year
+           Feb 29 shares Feb 28's advice, so the cycle is always
+           exactly 365 steps and lands back on #1 next Dec 22. */
+        var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        var cycleStartYear = now.getFullYear();
+        if (today < Date.UTC(cycleStartYear, 11, 22)) cycleStartYear -= 1;
+        var index = Math.floor(
+          (today - Date.UTC(cycleStartYear, 11, 22)) / 86400000
+        );
+        if (today >= Date.UTC(cycleStartYear + 1, 1, 29) &&
+            new Date(Date.UTC(cycleStartYear + 1, 1, 29)).getUTCMonth() === 1) {
+          index -= 1;
+        }
         adviceTextEl.textContent = dailyAdvice[index];
         adviceDateEl.textContent = now.toLocaleDateString('en-US', {
           weekday: 'long', month: 'long', day: 'numeric'
