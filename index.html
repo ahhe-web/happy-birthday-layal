@@ -193,6 +193,76 @@
 
       .reveal { opacity: 1; }
 
+
+      /* ---------- interactive cake / specs / quiz / compliment ---------- */
+      .play-card {
+        max-width: 620px; margin: 0 auto; text-align: center;
+        background: linear-gradient(180deg, #fff0f5, var(--rose-soft));
+        border: 1px solid var(--card-border); border-radius: 30px;
+        box-shadow: var(--shadow); padding: 30px 22px 28px;
+      }
+      .play-name {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        font-size: clamp(2.4rem, 9vw, 3.4rem); color: var(--rose-deep);
+        line-height: 1.1; margin: 0 0 6px;
+      }
+      .pretend-cake { width: min(320px, 82vw); height: auto; display: block; margin: 6px auto 4px; }
+      .flame { transform-origin: center bottom; transform-box: fill-box; animation: flicker 1.1s ease-in-out infinite alternate; transition: opacity .45s ease, transform .45s ease; }
+      .flame:nth-of-type(2) { animation-delay: .25s; }
+      @keyframes flicker { from { transform: scaleY(1) rotate(-2deg); } to { transform: scaleY(1.12) rotate(2.5deg); } }
+      .pretend-cake.out .flame { opacity: 0; transform: scale(.2) translateY(6px); animation: none; }
+      .smoke { opacity: 0; transition: opacity .6s ease .25s; }
+      .pretend-cake.out .smoke { opacity: .75; }
+      .glow { transition: opacity .5s ease; }
+      .pretend-cake.out .glow { opacity: 0; }
+      .pink-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: inherit; font-size: 1rem; font-weight: 800;
+        color: #fff; background: var(--rose); border: 0; cursor: pointer;
+        padding: 13px 30px; border-radius: 999px; min-height: 50px;
+        box-shadow: 0 12px 26px rgba(226, 96, 140, .35); margin-top: 14px;
+      }
+      .pink-btn:active { transform: scale(.97); }
+      .play-note { margin: 14px 0 0; color: var(--ink-soft); font-size: .98rem; }
+      .wish-made { margin: 6px 0 0; font-weight: 800; color: var(--rose-deep); min-height: 1.6em; }
+
+      .specs { max-width: 620px; margin: 0 auto; padding: 8px 26px; }
+      .spec-row {
+        display: flex; justify-content: space-between; gap: 24px;
+        padding: 15px 2px; border-bottom: 1px solid var(--card-border);
+        text-align: left;
+      }
+      .spec-row:last-child { border-bottom: 0; }
+      .spec-row dt { color: var(--ink-soft); font-weight: 600; flex: none; }
+      .spec-row dd { margin: 0; font-weight: 700; text-align: right; }
+      @media (max-width: 480px) {
+        .spec-row { flex-direction: column; gap: 0; padding: 12px 2px; }
+        .spec-row dd { text-align: left; }
+      }
+
+      .quiz-box, .compliment-box { max-width: 620px; margin: 0 auto; }
+      .quiz-q { font-weight: 800; font-size: 1.12rem; margin: 0 0 16px; text-align: center; }
+      .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .quiz-opt {
+        font-family: inherit; font-size: .98rem; font-weight: 700; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--card-border);
+        border-radius: 16px; padding: 13px 20px; min-height: 50px; cursor: pointer;
+        box-shadow: 0 8px 20px rgba(226, 140, 175, .10);
+      }
+      .quiz-opt:active { transform: scale(.97); }
+      .quiz-opt.picked { background: var(--rose); border-color: var(--rose); color: #fff; }
+      .result-box {
+        margin-top: 18px; background: var(--rose-soft); border-radius: 18px;
+        padding: 16px 20px; color: var(--rose-deep); font-weight: 700;
+        text-align: center; min-height: 3.4em; display: grid; place-items: center;
+      }
+      .compliment-box { text-align: center; }
+      .compliment-box .pink-btn { margin-top: 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .flame { animation: none; }
+        .flame, .smoke, .glow { transition: none; }
+      }
+
       /* ---------- lilies ---------- */
       .lily-orn { width: 30px; height: 30px; flex: none; }
       .decor .decor-lily { width: 58px; height: 58px; opacity: .5; }
@@ -408,52 +478,114 @@
         <span class="draft-pill">still a draft btw</span>
         <p class="for-you">hey. this page is for you,</p>
         <div class="lily-name-row"><svg class="hero-lily hero-lily-l" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg><h1 class="lili-name">Lili</h1><svg class="hero-lily hero-lily-r" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg></div>
-        <p class="sub">Just your songs and a few nice things about you. That’s it, that’s the page.</p>
-        <div class="artist-chips" aria-label="Artists in the playlist">
-          <span class="bjork">Björk ✦</span>
-          <span>Mitski</span>
-          <span>beabadoobee</span>
-          <span>Billie Eilish</span>
-          <span>TWICE</span>
-          <span>Red Velvet</span>
-          <span>Weyes Blood</span>
-        </div>
+        <p class="sub">A pretend cake, some very official specs, and a few nice things about you. That’s it, that’s the page.</p>
       </header>
 
 
-      <!-- ======= Playlist ======= -->
-      <section class="reveal" aria-labelledby="playlist-h">
+
+
+      <!-- ======= Interactive pretend cake ======= -->
+      <section class="reveal" aria-labelledby="pretend-h">
         <div class="sec-head">
           <div class="sec-orn" aria-hidden="true">
             <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
           </div>
-          <h2 id="playlist-h">The “For Lili” Playlist</h2>
-          <p>Your favorite songs. Press play, it works right here.</p>
+          <h2 id="pretend-h">Make a wish</h2>
+          <p>go on, blow them out</p>
         </div>
-        <div class="card">
-          <div class="spotify-frame">
-            <iframe title="For Lili playlist on Spotify" src="https://open.spotify.com/embed/playlist/0CHiNc3spJz3JGVEc9r8jQ?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <div class="play-card">
+          <p class="play-name">Lili</p>
+          <svg class="pretend-cake" id="pretend-cake" viewBox="0 0 320 240" role="img" aria-label="A drawn pink birthday cake with three lit candles">
+            <ellipse class="glow" cx="160" cy="52" rx="92" ry="42" fill="#ffd9a8" opacity=".45"/>
+            <g class="candles">
+              <g>
+                <rect x="102" y="58" width="12" height="44" rx="4" fill="#ffffff"/>
+                <path d="M102 68l12-6M102 82l12-6M102 96l12-6" stroke="#f2a9c4" stroke-width="4"/>
+                <path class="flame" d="M108 34c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ffb84d"/>
+                <path class="smoke" d="M108 52c-5-6 5-9 0-16" fill="none" stroke="#c9a3b2" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+              <g>
+                <rect x="154" y="50" width="12" height="52" rx="4" fill="#ffffff"/>
+                <path d="M154 61l12-6M154 76l12-6M154 91l12-6" stroke="#f2a9c4" stroke-width="4"/>
+                <path class="flame" d="M160 26c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ffb84d"/>
+                <path class="smoke" d="M160 44c-5-6 5-9 0-16" fill="none" stroke="#c9a3b2" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+              <g>
+                <rect x="206" y="58" width="12" height="44" rx="4" fill="#ffffff"/>
+                <path d="M206 68l12-6M206 82l12-6M206 96l12-6" stroke="#f2a9c4" stroke-width="4"/>
+                <path class="flame" d="M212 34c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ffb84d"/>
+                <path class="smoke" d="M212 52c-5-6 5-9 0-16" fill="none" stroke="#c9a3b2" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </g>
+            <rect x="82" y="102" width="156" height="20" rx="10" fill="#f27ba7"/>
+            <rect x="92" y="116" width="136" height="34" rx="10" fill="#fbd3e1"/>
+            <g fill="#bc3a68"><circle cx="122" cy="133" r="4.5"/><circle cx="160" cy="133" r="4.5"/><circle cx="198" cy="133" r="4.5"/></g>
+            <rect x="56" y="150" width="208" height="22" rx="11" fill="#f27ba7"/>
+            <rect x="66" y="166" width="188" height="42" rx="12" fill="#f9c6d8"/>
+            <g fill="#bc3a68"><circle cx="98" cy="187" r="5"/><circle cx="129" cy="187" r="5"/><circle cx="160" cy="187" r="5"/><circle cx="191" cy="187" r="5"/><circle cx="222" cy="187" r="5"/></g>
+            <ellipse cx="160" cy="216" rx="128" ry="10" fill="#f6b8cf" opacity=".65"/>
+          </svg>
+          <button class="pink-btn" id="blow-btn" type="button">Blow out the candles</button>
+          <p class="wish-made" id="wish-made" aria-live="polite"></p>
+          <p class="play-note">The candles are fake. The wish counts.</p>
+        </div>
+      </section>
+
+      <!-- ======= Official specs ======= -->
+      <section class="reveal" aria-labelledby="specs-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
           </div>
-          <div class="playlist-meta">
-            <div class="count">22 songs <small>9 of them are Björk. obviously.</small></div>
-            <a class="open-btn" href="https://open.spotify.com/playlist/0CHiNc3spJz3JGVEc9r8jQ" target="_blank" rel="noopener">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5.1 15.9a.75.75 0 0 1-1 .25c-2.9-1.77-6.5-2.17-10.7-1.19a.75.75 0 1 1-.34-1.46c4.6-1.05 8.56-.59 11.8 1.38.34.21.43.68.24 1.02zm1.47-3.28a.94.94 0 0 1-1.29.31c-3.31-2.04-8.36-2.63-12.28-1.45a.94.94 0 0 1-.54-1.8c4.48-1.36 10.05-.7 13.85 1.65.43.26.56.86.26 1.29zm.11-3.4C14.82 7.9 8.4 7.7 5.16 8.68a1.13 1.13 0 1 1-.65-2.16c3.84-1.16 11.03-.93 15.6 1.78a1.13 1.13 0 0 1-1.15 1.94z"/></svg>
-              Open it on Spotify
-            </a>
+          <h2 id="specs-h">Official specs</h2>
+          <p>quick file, very official</p>
+        </div>
+        <div class="card specs">
+          <dl style="margin:0">
+            <div class="spec-row"><dt>Name</dt><dd>Lili</dd></div>
+            <div class="spec-row"><dt>Age</dt><dd>19 — brand new</dd></div>
+            <div class="spec-row"><dt>Version</dt><dd>19.0, just dropped</dd></div>
+            <div class="spec-row"><dt>Music taste</dt><dd>Björk to TWICE. Range.</dd></div>
+            <div class="spec-row"><dt>Friend quality</dt><dd>Certified good one</dd></div>
+            <div class="spec-row"><dt>Listening</dt><dd>Actually listens. Rare.</dd></div>
+            <div class="spec-row"><dt>Funny</dt><dd>Yes, confirmed</dd></div>
+            <div class="spec-row"><dt>Cake status</dt><dd>Pretend, but committed</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ======= Quiz ======= -->
+      <section class="reveal" aria-labelledby="quiz-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
           </div>
-          <div class="peek">
-            <h3>Some of what’s in there:</h3>
-            <ul>
-              <li><b>Björk</b> — Hyper-ballad</li>
-              <li><b>Björk</b> — Jóga</li>
-              <li><b>Björk</b> — Bachelorette</li>
-              <li><b>Björk</b> — Come To Me</li>
-              <li><b>Mitski</b> — Pink in the Night</li>
-              <li><b>TWICE</b> — CRY FOR ME</li>
-              <li><b>Billie Eilish</b> — What Was I Made For?</li>
-              <li><b>beabadoobee</b> — the perfect pair</li>
-            </ul>
+          <h2 id="quiz-h">A very serious quiz</h2>
+          <p>every answer is right, by the way</p>
+        </div>
+        <div class="card quiz-box">
+          <p class="quiz-q">Best part of a birthday?</p>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button" data-answer="Correct. That’s the whole point, honestly.">People remembering</button>
+            <button class="quiz-opt" type="button" data-answer="Correct. Cake is its own food group today.">The food</button>
+            <button class="quiz-opt" type="button" data-answer="Correct. Low-key birthdays are valid too.">It is over fast</button>
           </div>
+          <div class="result-box" id="quiz-result" aria-live="polite">Pick one. You can’t lose.</div>
+        </div>
+      </section>
+
+      <!-- ======= Compliment button ======= -->
+      <section class="reveal" aria-labelledby="compliment-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
+          </div>
+          <h2 id="compliment-h">Press for a compliment</h2>
+          <p>quick one</p>
+        </div>
+        <div class="card compliment-box">
+          <button class="pink-btn" id="compliment-btn" type="button">Press here</button>
+          <div class="result-box" id="compliment-result" aria-live="polite">Every press gives you a new one.</div>
         </div>
       </section>
 
@@ -759,5 +891,55 @@
       }
     </script>
 
+
+    <script>
+      /* Pretend cake: blow the candles out, light them again. */
+      var pretendCake = document.getElementById('pretend-cake');
+      var blowBtn = document.getElementById('blow-btn');
+      var wishMade = document.getElementById('wish-made');
+      blowBtn.addEventListener('click', function () {
+        var out = pretendCake.classList.toggle('out');
+        blowBtn.textContent = out ? 'Light them again' : 'Blow out the candles';
+        wishMade.textContent = out ? 'Wish made. No take-backs.' : '';
+      });
+
+      /* Quiz: every answer is correct. */
+      var quizResult = document.getElementById('quiz-result');
+      var quizOpts = document.querySelectorAll('.quiz-opt');
+      quizOpts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          quizOpts.forEach(function (o) { o.classList.remove('picked'); });
+          opt.classList.add('picked');
+          quizResult.textContent = opt.getAttribute('data-answer');
+        });
+      });
+
+      /* Compliment button: a fresh one every press, no repeats
+         until the whole list has been through. */
+      var compliments = [
+        'You have elite music taste. Björk to TWICE is range.',
+        'You’re easy to talk to. That’s rarer than people think.',
+        'You actually listen. 10/10 friend behaviour.',
+        'You’re funny without even trying.',
+        'Talking to you never feels like work.',
+        'You get it. Half a sentence is enough.',
+        'You’re a good person to have around. Simple as that.',
+        'Your taste could run a small radio station.',
+        'You show up for people. It matters.',
+        '19 looks good on you. Officially.'
+      ];
+      var complimentPool = [];
+      var complimentResult = document.getElementById('compliment-result');
+      document.getElementById('compliment-btn').addEventListener('click', function () {
+        if (!complimentPool.length) {
+          complimentPool = compliments.slice();
+          for (var i = complimentPool.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = complimentPool[i]; complimentPool[i] = complimentPool[j]; complimentPool[j] = t;
+          }
+        }
+        complimentResult.textContent = complimentPool.pop();
+      });
+    </script>
   </body>
 </html>
