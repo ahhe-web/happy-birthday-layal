@@ -239,6 +239,74 @@
         .flame, .smoke, .glow { transition: none; }
       }
 
+      /* ---------- vibe picker ---------- */
+      .vibe-box { max-width: 620px; margin: 0 auto; text-align: center; }
+      .vibe-box .pink-btn { margin-top: 0; }
+      .vibe-result {
+        margin-top: 18px; background: var(--rose-soft); border-radius: 18px;
+        padding: 22px 20px; min-height: 176px; display: grid; place-items: center;
+      }
+      .vibe-inner { max-width: 470px; }
+      .rise-in { animation: rise-in .45s ease both; }
+      @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      .vibe-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: .76rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+        color: #fff; padding: 4px 13px; border-radius: 999px;
+      }
+      .chip-song { background: var(--rose); }
+      .chip-film { background: #a86aa8; }
+      .chip-painting { background: #cf8a4e; }
+      .vibe-title {
+        font-family: "Playfair Display", Georgia, serif; font-size: 1.55rem; font-weight: 700;
+        margin: 10px 0 0; line-height: 1.3;
+      }
+      .vibe-by { margin: 2px 0 0; color: var(--rose-deep); font-weight: 800; }
+      .vibe-why { margin: 8px 0 0; color: var(--ink-soft); }
+      .vibe-start { margin: 0; color: var(--rose-deep); font-weight: 700; }
+
+      /* ---------- 19 petals ---------- */
+      .petals-card {
+        max-width: 620px; margin: 0 auto; text-align: center;
+        background: linear-gradient(180deg, #fff0f5, var(--rose-soft));
+        border: 1px solid var(--card-border); border-radius: 30px;
+        box-shadow: var(--shadow); padding: 26px 18px 28px;
+      }
+      .petal-flower { width: min(430px, 90vw); height: auto; display: block; margin: 0 auto; }
+      .petal { cursor: pointer; outline: none; }
+      .petal-inner {
+        transform-box: fill-box; transform-origin: 50% 100%;
+        transition: transform .25s ease;
+      }
+      .petal:hover .petal-inner, .petal:focus-visible .petal-inner { transform: scale(1.045); }
+      .petal:focus-visible .petal-inner { filter: drop-shadow(0 0 7px rgba(226, 96, 140, .7)); }
+      .petal.fallen { pointer-events: none; cursor: default; }
+      .petal.fallen .petal-inner { animation: petal-fall 1.15s ease-in forwards; }
+      @keyframes petal-fall {
+        0% { opacity: 1; }
+        35% { opacity: 1; }
+        100% {
+          transform: translate(var(--drift, 30px), -80px) rotate(var(--spin, 46deg)) scale(.94);
+          opacity: 0;
+        }
+      }
+      .petal-count { margin: 4px 0 0; color: var(--ink-soft); font-size: .95rem; font-weight: 700; }
+      .petal-note {
+        margin: 14px auto 0; max-width: 480px; background: #fff;
+        border: 1px solid var(--card-border); border-radius: 18px;
+        padding: 16px 20px; color: var(--rose-deep); font-weight: 700;
+        min-height: 3.8em; display: grid; place-items: center;
+      }
+      .petal-note.final {
+        font-family: "Playfair Display", Georgia, serif; font-size: 1.22rem;
+        line-height: 1.55; padding: 22px 24px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rise-in { animation: none; }
+        .petal-inner { transition: none; }
+        .petal.fallen .petal-inner { animation: none; opacity: 0; }
+      }
+
       /* ---------- lilies ---------- */
       .lily-orn { width: 30px; height: 30px; flex: none; }
       .decor .decor-lily { width: 58px; height: 58px; opacity: .5; }
@@ -587,6 +655,25 @@
         </div>
       </section>
 
+      <!-- ======= Vibe picker ======= -->
+      <section class="reveal" aria-labelledby="vibe-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
+          </div>
+          <h2 id="vibe-h">Picked for your vibe</h2>
+          <p>a song, a film, or a painting — press and see</p>
+        </div>
+        <div class="card vibe-box">
+          <button class="pink-btn" id="vibe-btn" type="button">Pick something for me</button>
+          <div class="vibe-result" aria-live="polite">
+            <div class="vibe-inner" id="vibe-inner">
+              <p class="vibe-start">Press the button. Something dreamy is waiting.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ======= Message placeholder ======= -->
       <section class="reveal" aria-labelledby="letter-h">
         <div class="sec-head">
@@ -649,6 +736,40 @@
           </article>
         </div>
         <p class="edit-note">Starter list — these can change anytime.</p>
+      </section>
+
+      <!-- ======= 19 petals ======= -->
+      <section class="reveal" aria-labelledby="petals-h">
+        <div class="sec-head">
+          <div class="sec-orn" aria-hidden="true">
+            <svg class="lily-orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#lily-bloom"/></svg>
+          </div>
+          <h2 id="petals-h">19 petals</h2>
+          <p>one for every year. tap them off, gently</p>
+        </div>
+        <div class="petals-card">
+          <svg class="petal-flower" id="petal-flower" viewBox="0 0 420 420" role="group" aria-label="A big pink lily with 19 petals. Tap a petal to drop it and reveal a note.">
+            <ellipse cx="210" cy="388" rx="122" ry="14" fill="#f6b8cf" opacity=".45"/>
+            <path d="M210 374C150 388 96 380 58 338 112 330 172 340 210 374Z" fill="url(#lily-leaf)" stroke="#93b98f" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M210 374C270 388 324 380 362 338 308 330 248 340 210 374Z" fill="url(#lily-leaf)" stroke="#93b98f" stroke-width="1.6" stroke-linejoin="round"/>
+            <g id="petals"></g>
+            <g aria-hidden="true">
+              <circle cx="210" cy="210" r="36" fill="#fff0d4" stroke="#f2b8cb" stroke-width="2"/>
+              <g stroke="#d98aa9" stroke-width="1.8" stroke-linecap="round">
+                <path d="M210 210L210 188"/><path d="M210 210L229 199"/><path d="M210 210L229 221"/>
+                <path d="M210 210L210 232"/><path d="M210 210L191 221"/><path d="M210 210L191 199"/>
+              </g>
+              <g fill="#eab676">
+                <circle cx="210" cy="186" r="4.2"/><circle cx="231" cy="198" r="4.2"/><circle cx="231" cy="222" r="4.2"/>
+                <circle cx="210" cy="234" r="4.2"/><circle cx="189" cy="222" r="4.2"/><circle cx="189" cy="198" r="4.2"/>
+              </g>
+              <circle cx="210" cy="210" r="7.5" fill="#e2608c"/>
+            </g>
+          </svg>
+          <p class="petal-count" id="petal-count">19 petals on the flower</p>
+          <div class="petal-note" id="petal-note" aria-live="polite">Tap a petal to start.</div>
+          <button class="pink-btn" id="petals-reset" type="button" hidden>Grow them back</button>
+        </div>
       </section>
 
       <!-- ======= Closing ======= -->
@@ -857,6 +978,190 @@
           }
         }
         complimentResult.textContent = complimentPool.pop();
+      });
+    </script>
+
+    <script>
+      /* Vibe picker: a song, a film, or a painting picked for her
+         taste — discoveries near her favourites, not the favourites
+         themselves. Shuffled bag, so nothing repeats until the whole
+         list has been through, and never twice in a row. */
+      var vibePicks = [
+        { type: 'song', label: 'Song', title: 'Hounds of Love', by: 'Kate Bush',
+          why: 'The blueprint for dramatic dream-pop. You’ll hear where half your favourites got it from.' },
+        { type: 'song', label: 'Song', title: 'Cherry-coloured Funk', by: 'Cocteau Twins',
+          why: 'Sounds like remembering a dream. Weyes Blood fans, this way.' },
+        { type: 'song', label: 'Song', title: 'cellophane', by: 'FKA twigs',
+          why: 'Fragile, glitchy, gorgeous — Mitski energy, but make it electronic.' },
+        { type: 'song', label: 'Song', title: 'Porcelain', by: 'Ichiko Aoba',
+          why: 'Barely a whisper of a song. For your beabadoobee side, but dreamier.' },
+        { type: 'song', label: 'Song', title: 'Ditto', by: 'NewJeans',
+          why: 'Soft, nostalgic K-pop that feels like a memory. TWICE-adjacent, hazier.' },
+        { type: 'film', label: 'Film', title: 'Amélie (2001)', by: 'Jean-Pierre Jeunet',
+          why: 'Warm, whimsical, and shot like a daydream in Paris.' },
+        { type: 'film', label: 'Film', title: 'Chungking Express (1994)', by: 'Wong Kar-wai',
+          why: 'Neon longing and the dreamiest camera work ever. Red Velvet’s velvet side, as a film.' },
+        { type: 'film', label: 'Film', title: 'Spirited Away (2001)', by: 'Hayao Miyazaki',
+          why: 'A bathhouse for spirits — weird, gentle, unforgettable.' },
+        { type: 'film', label: 'Film', title: 'Portrait of a Lady on Fire (2019)', by: 'Céline Sciamma',
+          why: 'Quiet and painterly. Every frame could hang on a wall.' },
+        { type: 'film', label: 'Film', title: 'Paprika (2006)', by: 'Satoshi Kon',
+          why: 'Dreams inside dreams, in the prettiest colours. Sheena Ringo territory.' },
+        { type: 'painting', label: 'Painting', title: 'Water Lilies', by: 'Claude Monet',
+          why: 'Yes, lilies. This one was never not making the list.' },
+        { type: 'painting', label: 'Painting', title: 'The Tree of Life', by: 'Gustav Klimt',
+          why: 'Gold swirls that feel like a Björk album cover.' },
+        { type: 'painting', label: 'Painting', title: 'Jimson Weed / White Flower No. 1', by: 'Georgia O’Keeffe',
+          why: 'One giant flower, soft and bold at once. Lily-adjacent, obviously.' },
+        { type: 'painting', label: 'Painting', title: 'The Ten Largest, No. 3 — Youth', by: 'Hilma af Klint',
+          why: 'Painted in 1907, looks like it dropped last week.' },
+        { type: 'painting', label: 'Painting', title: 'Zodiac', by: 'Alphonse Mucha',
+          why: 'Flowers and swirls everywhere — basically this page, as a poster.' }
+      ];
+      var vibeIcons = {
+        song: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.6a3.5 3.5 0 1 0 2 3.16V7h5V3h-7z"/></svg>',
+        film: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></svg>',
+        painting: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4 4"/></svg>'
+      };
+      var vibePool = [];
+      var lastVibe = -1;
+      var vibeInner = document.getElementById('vibe-inner');
+      document.getElementById('vibe-btn').addEventListener('click', function () {
+        if (!vibePool.length) {
+          vibePool = vibePicks.map(function (_, i) { return i; });
+          for (var i = vibePool.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = vibePool[i]; vibePool[i] = vibePool[j]; vibePool[j] = t;
+          }
+          /* The next pick comes off the end — keep it different
+             from the one currently on screen. */
+          if (vibePool[vibePool.length - 1] === lastVibe) {
+            var first = vibePool[0];
+            vibePool[0] = vibePool[vibePool.length - 1];
+            vibePool[vibePool.length - 1] = first;
+          }
+        }
+        lastVibe = vibePool.pop();
+        var pick = vibePicks[lastVibe];
+        vibeInner.innerHTML =
+          '<span class="vibe-chip chip-' + pick.type + '">' + vibeIcons[pick.type] + pick.label + '</span>' +
+          '<p class="vibe-title">' + pick.title + '</p>' +
+          '<p class="vibe-by">' + pick.by + '</p>' +
+          '<p class="vibe-why">' + pick.why + '</p>';
+        vibeInner.classList.remove('rise-in');
+        void vibeInner.offsetWidth;
+        vibeInner.classList.add('rise-in');
+      });
+
+      /* 19 petals: tap one, it falls, a little note shows up.
+         The last petal carries the bigger message. */
+      var petalNotes = [
+        'You remember tiny details people only said once.',
+        'Your reactions make every story better.',
+        'You can turn a boring day into a good story.',
+        'You never make people feel like a bother.',
+        'Your taste in everything is annoyingly good.',
+        'You ask the questions other people forget to ask.',
+        'You celebrate other people’s good news like it’s your own.',
+        'A message from you always lands right when it’s needed.',
+        'You make people feel included without making a big deal of it.',
+        'Main-character energy, in the best and least annoying way.',
+        'Your curiosity takes conversations to interesting places.',
+        'Honest opinions, never in a mean way. A rare combo.',
+        'You find the funny side of almost anything.',
+        'You even make silence comfortable.',
+        'Your playlists understand moods better than most people do.',
+        'You keep your word. People notice that.',
+        'Ordinary days get a little less ordinary around you.',
+        'The world is a bit softer with you in it.'
+      ];
+      var finalPetalNote = '19 petals, 19 years — and honestly, the best part is ' +
+        'just getting to be your friend. Happy birthday, Lili. Here’s to a year ' +
+        'as good as the ones you make for everyone else.';
+
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var petalsGroup = document.getElementById('petals');
+      var petalNote = document.getElementById('petal-note');
+      var petalCount = document.getElementById('petal-count');
+      var petalsReset = document.getElementById('petals-reset');
+      var petalsTapped = 0;
+      var petalEls = [];
+
+      function makeSvg(tag, attrs) {
+        var el = document.createElementNS(svgNS, tag);
+        for (var k in attrs) el.setAttribute(k, attrs[k]);
+        return el;
+      }
+
+      function tapPetal(g) {
+        if (g.classList.contains('fallen')) return;
+        g.classList.add('fallen');
+        g.setAttribute('tabindex', '-1');
+        petalsTapped++;
+        var left = 19 - petalsTapped;
+        if (left > 0) {
+          petalNote.textContent = petalNotes[petalsTapped - 1];
+          petalNote.classList.remove('final');
+          petalCount.textContent = left + (left === 1 ? ' petal' : ' petals') + ' left on the flower';
+        } else {
+          petalNote.textContent = finalPetalNote;
+          petalNote.classList.add('final');
+          petalCount.textContent = 'That was the last one.';
+          petalsReset.hidden = false;
+        }
+        petalNote.classList.remove('rise-in');
+        void petalNote.offsetWidth;
+        petalNote.classList.add('rise-in');
+      }
+
+      for (var p = 0; p < 19; p++) {
+        var angle = (p * 360 / 19).toFixed(2);
+        var g = makeSvg('g', {
+          'class': 'petal',
+          transform: 'rotate(' + angle + ' 210 210)',
+          tabindex: '0',
+          role: 'button',
+          'aria-label': 'Petal ' + (p + 1) + ' of 19 — tap to drop it'
+        });
+        var inner = makeSvg('g', { 'class': 'petal-inner' });
+        inner.style.setProperty('--drift', (p % 2 ? -32 : 32) + 'px');
+        inner.style.setProperty('--spin', (p % 2 ? -48 : 48) + 'deg');
+        inner.appendChild(makeSvg('path', {
+          d: 'M210 212C186 170 184 100 210 42 236 100 234 170 210 212Z',
+          fill: p % 2 ? 'url(#lily-petal-front)' : 'url(#lily-petal)',
+          stroke: '#e79bb6', 'stroke-width': '1.8', 'stroke-linejoin': 'round'
+        }));
+        inner.appendChild(makeSvg('path', {
+          d: 'M210 204C208 150 208 96 210 56',
+          fill: 'none', stroke: '#e88bb0', 'stroke-width': '1.4',
+          'stroke-linecap': 'round', opacity: '.6'
+        }));
+        inner.appendChild(makeSvg('circle', { cx: '197', cy: '176', r: '2.2', fill: '#d45d88', opacity: '.45' }));
+        inner.appendChild(makeSvg('circle', { cx: '223', cy: '176', r: '2.2', fill: '#d45d88', opacity: '.45' }));
+        g.appendChild(inner);
+        (function (petalG) {
+          petalG.addEventListener('click', function () { tapPetal(petalG); });
+          petalG.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              tapPetal(petalG);
+            }
+          });
+        })(g);
+        petalsGroup.appendChild(g);
+        petalEls.push(g);
+      }
+
+      petalsReset.addEventListener('click', function () {
+        petalEls.forEach(function (g) {
+          g.classList.remove('fallen');
+          g.setAttribute('tabindex', '0');
+        });
+        petalsTapped = 0;
+        petalNote.textContent = 'Tap a petal to start.';
+        petalNote.classList.remove('final');
+        petalCount.textContent = '19 petals on the flower';
+        petalsReset.hidden = true;
       });
     </script>
   </body>
